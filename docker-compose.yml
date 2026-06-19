@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: dockerfile
+    image: absensi-app:latest
+    container_name: absensi_app_container
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    depends_on:
+      - db
+    networks:
+      - absensi-network
+
+  db:
+    image: postgres:15-alpine
+    container_name: absensi_db_container
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: absensi_db
+      POSTGRES_USER: dev_user
+      POSTGRES_PASSWORD: secret_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - absensi-network
+
+networks:
+  absensi-network:
+    driver: bridge
+
+volumes:
+  pgdata:
